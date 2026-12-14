@@ -9,4 +9,6 @@
 - 基本版: `scripts/make_zoomloop_generic.py`
 
 使い方: `python3 scripts/make_zoomloop_calm.py photo1.jpg photo2.jpg ... out.mp4`
-（720x1280 / 30fps、音なし。Pillow と ffmpeg が必要）
+（720x1280 / 30fps、音なし。Python 3、Pillow、NumPy、ffmpeg が必要）
+
+ライセンス: MIT
