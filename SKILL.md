@@ -6,7 +6,7 @@ description: 無限ズームループ動画 (Infinite Zoom Loop) — 写真を�
 # 無限ズームループ動画
 
 hugorollin9 のチュートリアル方式。SDT 承認済み (2026-12-15「オッケースキルにしてください」)。
-検証済み実装: `scripts/make_zoomloop.py` (water v4、4枚・18秒)。
+検証済み実装: `scripts/` の3点 (落ち着いた版・逆向きズームアップ・基本版)。
 呼称は「ズームループ」で統一 (SDT 2026-12-15「ズームループでいいよね？」)。
 向きを指定したい時だけ「逆向きズームアップ」と言う。
 
@@ -45,23 +45,27 @@ hugorollin9 のチュートリアル方式。SDT 承認済み (2026-12-15「オ�
 
 ## スクリプトの使い方
 
-`scripts/make_zoomloop.py` は水の4枚用に書かれた検証済み版。新しい写真では
-`names` (ファイル名)、`spots` (隠し場所の中心座標、フレーム比)、`SEG`
-(1枚あたりフレーム数)、出力パスを差し替える。spots は手順2の探索で決め、
-カメラ窓がフレーム外に出ないことを assert で確認する。
+3点とも同じ呼び方で、写真を並べて最後に出力パスを置く。色順の並び替えと
+隠し場所 (spots) の探索はスクリプト側で行う。
+
+```bash
+python3 scripts/make_zoomloop_calm.py photo1.jpg photo2.jpg ... out.mp4
+python3 scripts/make_zoomloop_in_calm.py photo1.jpg photo2.jpg ... out.mp4
+python3 scripts/make_zoomloop_generic.py photo1.jpg photo2.jpg ... out.mp4
+```
+
+必要なもの: Python 3、Pillow、NumPy、ffmpeg。
 
 ## 落ち着いた版 (SDT 2026-12-15「いいね、スキルで残して」)
 
 - 隠れる写真を極端に小さく (5px) すると荒さが目立つ。**15px まで**に留め、
-  速度も落とす (SEG=120、4秒/枚) と落ち着く。検証版:
-  `~/workspace/zoomloop/zoomloop_water_calm_v1.mp4` (水4枚・16秒)、
-  スクリプト `~/workspace/zoomloop/make_generic_calm.py`。
+  速度も落とす (SEG=120、4秒/枚) と落ち着く。
+  スクリプト `scripts/make_zoomloop_calm.py`。
 - ズームイン版 (写真の中へ入る、CapCut infinite zoom 型) は順番を逆に組む:
   次の写真を今の写真の中に隠してそこへ入る。単なる逆再生は繋がらない
-  (SDT「繋がってる感覚がない」)。実装 `make_generic_in2.py`。
+  (SDT「繋がってる感覚がない」)。実装 `scripts/make_zoomloop_in_calm.py`。
 - 背景固定で写真だけ縮める「着地」方式は不自然 (SDT指摘) — 使わない。
   カメラが引く/入る方式のままにする。
 - 逆向きズームアップ版 (SDT 2026-12-15「この方式をメモリ」): 10枚で30秒
   (3秒/枚、SEG=90)、隠しサイズ15px、順方向に組むズームイン。
-  検証版 `~/workspace/zoomloop/zoomloop1_in_v1.mp4`、
-  スクリプト `~/workspace/zoomloop/make_generic_in_calm.py`。
+  スクリプト `scripts/make_zoomloop_in_calm.py`。
