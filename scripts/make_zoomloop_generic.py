@@ -1,10 +1,14 @@
-from PIL import Image
+from PIL import Image, ImageOps
 import subprocess, os, sys
 import numpy as np
+if len(sys.argv)<4:
+    sys.exit(f'usage: python3 {sys.argv[0]} photo1.jpg photo2.jpg [photo3.jpg ...] out.mp4')
 paths=sys.argv[1:-1]; out=sys.argv[-1]
+if os.path.abspath(out) in [os.path.abspath(p) for p in paths]:
+    sys.exit('error: output path must differ from the input photos')
 W,H=720,1280; R=0.10; FPS=30; SEG=75; N=len(paths)
 def cover(p):
-    im=Image.open(p).convert('RGB'); s=max(W/im.width,H/im.height)
+    im=ImageOps.exif_transpose(Image.open(p)).convert('RGB'); s=max(W/im.width,H/im.height)
     im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
     x=(im.width-W)//2; y=(im.height-H)//2; return im.crop((x,y,x+W,y+H))
 imgs=[cover(p) for p in paths]
@@ -47,5 +51,7 @@ for f in range(SEG*N):
     inner=src.convert('RGBA').transform((W,H),Image.AFFINE,(a,0,(cx-sx+R/2-s/2)/R*W,0,a,(cy-sy+R/2-s/2)/R*H),resample=Image.BICUBIC,fillcolor=(0,0,0,0))
     frame=outer.convert('RGBA'); frame.alpha_composite(inner)
     proc.stdin.write(frame.convert('RGB').tobytes())
-proc.stdin.close(); proc.wait()
+proc.stdin.close()
+if proc.wait()!=0:
+    sys.exit('error: ffmpeg failed, no video written')
 print('done',out)
