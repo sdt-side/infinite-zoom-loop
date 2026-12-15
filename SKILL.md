@@ -6,7 +6,7 @@ description: 無限ズームループ動画 (Infinite Zoom Loop) — 写真を�
 # 無限ズームループ動画
 
 hugorollin9 のチュートリアル方式。SDT 承認済み (2026-12-15「オッケースキルにしてください」)。
-検証済み実装: `scripts/` の3点 (落ち着いた版・逆向きズームアップ・基本版)。
+検証済み実装: `scripts/` の4点 (落ち着いた版・逆向きズームアップ・基本版・タイムラプス風)。
 呼称は「ズームループ」で統一 (SDT 2026-12-15「ズームループでいいよね？」)。
 向きを指定したい時だけ「逆向きズームアップ」と言う。
 
@@ -38,20 +38,21 @@ hugorollin9 のチュートリアル方式。SDT 承認済み (2026-12-15「オ�
 ## パラメータ
 
 - 720×1280、30fps、libx264/yuv420p/CRF20/maxrate7000k/faststart/timescale15360。
-- 1枚あたりの長さ: チュートリアルは約1.3秒。SDT は 3倍 (4.5秒/枚、4枚で18秒) を選んだ。
-  既定はゆっくりめ、指定があれば従う。
+- 1枚あたりの長さ: 既定は落ち着いた版の4秒/枚。逆向きは3秒/枚、
+  タイムラプス風は1.5秒/枚 (コマ落ち)。指定があれば従う。
 - 音は付けない (投稿先の音源ライブラリか、別途ループ用音源)。
 - 新バージョンは新ファイル名で出す (上書きしない)。
 
 ## スクリプトの使い方
 
-3点とも同じ呼び方で、写真を並べて最後に出力パスを置く。色順の並び替えと
+4点とも同じ呼び方で、写真を並べて最後に出力パスを置く。色順の並び替えと
 隠し場所 (spots) の探索はスクリプト側で行う。
 
 ```bash
 python3 scripts/make_zoomloop_calm.py photo1.jpg photo2.jpg ... out.mp4
 python3 scripts/make_zoomloop_in_calm.py photo1.jpg photo2.jpg ... out.mp4
 python3 scripts/make_zoomloop_generic.py photo1.jpg photo2.jpg ... out.mp4
+python3 scripts/make_zoomloop_timelapse.py photo1.jpg photo2.jpg ... out.mp4
 ```
 
 必要なもの: Python 3、Pillow、NumPy、ffmpeg。
@@ -69,3 +70,6 @@ python3 scripts/make_zoomloop_generic.py photo1.jpg photo2.jpg ... out.mp4
 - 逆向きズームアップ版 (SDT 2026-12-15「この方式をメモリ」): 10枚で30秒
   (3秒/枚、SEG=90)、隠しサイズ15px、順方向に組むズームイン。
   スクリプト `scripts/make_zoomloop_in_calm.py`。
+- タイムラプス風版 (SDT 2026-12-15): コマ落ち処理 (フレーム番号を5刻みに
+  量子化、実質6fps)、1.5秒/枚、R=0.10。滑らかな高速ズームは速すぎるので、
+  コマ落ちでタイムラプス感を出す。スクリプト `scripts/make_zoomloop_timelapse.py`。
