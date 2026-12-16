@@ -1,5 +1,5 @@
 from PIL import Image, ImageOps
-import subprocess, sys
+import subprocess, os, sys
 import numpy as np
 if len(sys.argv)<4:
     sys.exit(f'usage: python3 {sys.argv[0]} photo1.jpg photo2.jpg [photo3.jpg ...] out.mp4')
